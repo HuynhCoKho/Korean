@@ -747,6 +747,7 @@ function renderCourseSelect(){
   sel.value=DATA.courseId;
 }
 function renderCourseGrid(){
+  if(!DATA.courses.length){$('courseGrid').innerHTML='<div class="empty" style="grid-column:1/-1">Chưa có khóa học nào.</div>';return}
   $('courseGrid').innerHTML=DATA.courses.map(c=>{
     const pct=c.total?Math.round(c.done/c.total*100):0;
     return `<div class="panel course-card tilt${c.id===DATA.courseId?' active-course':''}"><h4>${esc(c.name)}</h4><div class="muted">${esc(c.description||'')}</div><div class="progress-line"><span style="width:${pct}%"></span></div><div class="muted">${c.done}/${c.total} ngày · ${pct}%</div><button class="btn small ${c.id===DATA.courseId?'light':''}" style="margin-top:10px" onclick="switchCourse('${esc(c.id)}')">${c.id===DATA.courseId?'Đang học khóa này':'Học khóa này'}</button></div>`;
@@ -995,12 +996,13 @@ function submitQuiz(){
   const answers=st.questions.map((q,i)=>{const a=document.querySelector(`input[name="q${i}"]:checked`);return a?Number(a.value):null});
   if(answers.some(a=>a===null)){toast('Hãy trả lời đủ '+st.questions.length+' câu.');return}
   const correct=answers.filter((a,i)=>a===st.questions[i].answer).length,total=st.questions.length;
+  if(!total){toast('Chưa có đủ dữ liệu để chấm bài.');return}
   const score=Math.round(correct/total*100);
   st.saving=true;$('quizSubmit').disabled=true;$('quizSubmit').textContent='Đang lưu kết quả...';
   document.querySelectorAll('#quizQuestions input').forEach(x=>x.disabled=true);
   if(window.speechSynthesis)speechSynthesis.cancel();
   $('quizResult').innerHTML=`<b>Kết quả: ${correct}/${total} câu đúng · ${score}/100 điểm</b>`+st.questions.map((q,i)=>`<div class="quiz-review"><b>Câu ${i+1}: ${answers[i]===q.answer?'Đúng':'Chưa đúng'}</b><div>Bạn chọn: ${esc(q.options[answers[i]])} · Đáp án: ${esc(q.options[q.answer])}</div><div class="muted">${esc(q.word.ko)} (${esc(q.word.rom)}) nghĩa là ${esc(q.word.vi)}.</div></div>`).join('');
-  callServer('saveQuizResult',{day:st.day,score:score,total:100,details:correct+'/'+total,courseId:st.courseId},()=>{
+  callServer('saveQuizResult',{day:st.day,score:correct,total:total,details:correct+'/'+total,courseId:st.courseId},()=>{
     st.saving=false;st.saved=true;$('quizSubmit').textContent='Đã lưu kết quả';toast('Đã lưu kết quả kiểm tra.');loadData();
   },()=>{st.saving=false;$('quizSubmit').disabled=false;$('quizSubmit').textContent='Thử lưu lại kết quả'});
 }
