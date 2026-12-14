@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Korean Tutor</title>
+  <style>
+    :root{
+      --green:#1f7a55;--green2:#3c9871;--green-dark:#14563b;--mint:#e6f4ec;--ink:#1c3228;--muted:#5f7468;
+      --line:rgba(255,255,255,.65);--orange:#d9953d;
+      --glass:rgba(255,255,255,.72);--glass-strong:rgba(255,255,255,.86);
+      --shadow:0 1px 0 rgba(255,255,255,.95) inset,0 22px 44px -16px rgba(18,70,48,.38),0 6px 14px rgba(18,70,48,.10);
+      --shadow-hover:0 1px 0 rgba(255,255,255,.95) inset,0 34px 60px -18px rgba(18,70,48,.50),0 10px 22px rgba(18,70,48,.14);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;color:var(--ink);font-family:Inter,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Roboto,Arial,sans-serif;
+      background:#dcefe5;min-height:100vh;position:relative;
+    }
+    /* ẢNH NỀN: ảnh GitHub của anh (giống Chinese Tutor) */
+    body::before{
+      content:"";position:fixed;inset:0;z-index:-2;
+      background:url("https://raw.githubusercontent.com/HuynhCoKho/kho-anh/main/N%E1%BB%81n%20xanh%20b%E1%BA%A1c%20h%C3%A0%20v%E1%BB%9Bi%20d%E1%BA%A5u%20%E1%BA%A5n%20Hu%E1%BB%B3nh%20C%E1%BB%8F%20Kh%C3%B4.png") center/cover no-repeat;
+      background-color:#cfe9dc;
+    }
+    body::after{
+      content:"";position:fixed;inset:0;z-index:-1;
+      background:linear-gradient(135deg,rgba(236,250,243,.38),rgba(190,226,208,.30) 55%,rgba(150,200,175,.28));
+    }
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer;border:0}
+    .shell{display:flex;min-height:100vh}
+
+    /* ===== SIDEBAR KÍNH 3D ===== */
+    .sidebar{
+      width:262px;position:fixed;inset:14px auto 14px 14px;z-index:5;padding:22px 14px;
+      background:var(--glass);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+      border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);
+    }
+    .brand{display:flex;gap:12px;align-items:center;padding:4px 8px 24px}
+    .logo{
+      width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:700;
+      background:linear-gradient(145deg,#4fb68a,#17613f);
+      box-shadow:0 6px 0 #0f4a30,0 14px 20px rgba(15,74,48,.4),inset 0 2px 0 rgba(255,255,255,.45);
+      transform:translateY(-2px);
+    }
+    .brand b{display:block;font-size:15px}.brand small{color:var(--muted);font-size:11px}
+    .nav-label{font-size:10px;letter-spacing:1.5px;color:#7f9588;padding:10px 12px 8px;font-weight:700}
+    .nav button{
+      width:100%;text-align:left;background:transparent;color:#4f6a5c;padding:12px;border-radius:14px;margin:3px 0;
+      font-size:13px;display:flex;gap:12px;align-items:center;transition:transform .2s,box-shadow .2s,background .2s;
+    }
+    .nav button:hover{background:rgba(255,255,255,.7);transform:translateX(4px) translateZ(0)}
+    .nav button.active{
+      background:linear-gradient(145deg,#ffffff,var(--mint));color:var(--green);font-weight:700;
+      box-shadow:0 4px 0 rgba(31,122,85,.18),0 10px 18px rgba(31,122,85,.18);transform:translateX(4px);
+    }
+    .nav .ico{width:20px;text-align:center;font-size:16px}
+    .side-note{
+      position:absolute;bottom:16px;left:14px;right:14px;padding:14px;border-radius:16px;font-size:11px;color:#3f6552;line-height:1.6;
+      background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(222,243,232,.85));box-shadow:inset 0 1px 0 #fff,0 8px 16px rgba(18,70,48,.12);
+    }
+
+    /* ===== NỘI DUNG ===== */
+    .main{margin-left:290px;width:calc(100% - 290px);padding:22px 34px 56px}
+    .topbar{
+      display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px;padding:16px 22px;border-radius:22px;
+      background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:var(--shadow);
+    }
+    .topright{display:flex;align-items:center;gap:12px;max-width:100%;min-width:0;flex-wrap:nowrap}
+    .topright .course-select{flex:1 1 160px;min-width:0;max-width:240px}
+    .user-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:0 1 auto;min-width:0;max-width:100%}
+    .user-actions .user-pill{max-width:220px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .user-actions .btn{flex-shrink:0;white-space:nowrap}
+    @media(max-width:600px){
+      .main .topbar{padding:10px 8px}
+      .topright{gap:6px;width:100%}
+      .topright .course-select{padding:8px 5px;font-size:11px}
+      .user-actions{gap:4px;flex-shrink:0;max-width:calc(100% - 56px)}
+      .user-actions .user-pill{padding:8px 6px;font-size:11px}
+      .topright .user-actions .btn{padding:8px 6px;font-size:11px}
+    }
+    .eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+    .topbar h1{margin:5px 0 0;font-size:25px}
+    .user-pill{
+      background:linear-gradient(145deg,#fff,#eaf6ef);border:1px solid var(--line);border-radius:30px;padding:10px 16px;
+      font-size:12px;color:var(--green-dark);font-weight:600;box-shadow:0 4px 0 rgba(31,122,85,.15),0 8px 14px rgba(31,122,85,.12);
+    }
+    .course-select{
+      width:auto;max-width:240px;padding:10px 14px;border-radius:30px;font-size:12px;font-weight:600;color:var(--green-dark);cursor:pointer;
+      background:linear-gradient(145deg,#fff,#eaf6ef);box-shadow:0 4px 0 rgba(31,122,85,.15),0 8px 14px rgba(31,122,85,.12);
+    }
+    .view{display:none}
+    .view.active{display:block;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+    @keyframes rise{from{opacity:0;transform:perspective(900px) translateY(18px) rotateX(6deg)}to{opacity:1;transform:none}}
+
+    /* ===== HERO 3D ===== */
+    .scene{perspective:1100px}
+    .hero{
+      position:relative;overflow:hidden;color:#fff;border-radius:26px;padding:30px 34px;display:flex;justify-content:space-between;gap:20px;align-items:center;
+      background:linear-gradient(125deg,#14563b,#2d8a62 55%,#58b88c);
+      box-shadow:0 30px 50px -20px rgba(10,60,38,.65),0 8px 0 #0f4a30,inset 0 2px 0 rgba(255,255,255,.3);
+      transform-style:preserve-3d;
+    }
+    .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
+    .hero::before{width:260px;height:260px;right:-60px;top:-90px}
+    .hero::after{width:180px;height:180px;left:38%;bottom:-100px}
+    .hero h2{font-size:25px;margin:8px 0}
+    .hero p{margin:0;color:#e5f5ec;font-size:13px;line-height:1.7;max-width:520px}
+    .hero .tag{font-size:10px;letter-spacing:1.2px;color:#cdebdc;font-weight:800}
+    .hero-art{
+      font-size:76px;font-weight:800;position:relative;z-index:1;animation:float 4.5s ease-in-out infinite;
+      text-shadow:1px 1px 0 #cfeedd,2px 2px 0 #aee0c6,3px 3px 0 #8ed1ae,4px 4px 0 #6fbf96,5px 5px 0 #4fa87d,6px 6px 0 #2f8a61,7px 7px 14px rgba(0,0,0,.35);
+    }
+    @keyframes float{0%,100%{transform:translateY(0) rotateY(-10deg) rotateX(4deg)}50%{transform:translateY(-12px) rotateY(10deg) rotateX(-2deg)}}
+
+    /* ===== THẺ KÍNH 3D ===== */
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0;perspective:1000px}
+    .stat,.panel,.lesson-card,.word-card{
+      background:var(--glass);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);
+      border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);
+    }
+    .tilt{transition:transform .18s ease-out,box-shadow .25s;will-change:transform;transform-style:preserve-3d}
+    .tilt:hover{box-shadow:var(--shadow-hover)}
+    .stat small{color:var(--muted);font-size:11px}
+    .stat strong{display:block;font-size:28px;margin:8px 0 3px;color:var(--green-dark);text-shadow:0 2px 0 rgba(255,255,255,.9),0 4px 8px rgba(31,122,85,.25)}
+    .stat span{font-size:11px;color:var(--green)}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 13px}
+    .section-head h3{margin:0;font-size:16px}.section-head small{color:var(--muted)}
+    .two-col{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}
+    .panel h3{margin:0 0 14px;font-size:15px}
+
+    .progress-line{height:11px;background:rgba(31,122,85,.12);border-radius:20px;overflow:hidden;margin:10px 0;box-shadow:inset 0 2px 4px rgba(18,70,48,.18)}
+    .progress-line span{display:block;height:100%;background:linear-gradient(180deg,#7ad4a4,#1f7a55);border-radius:20px;box-shadow:0 0 10px rgba(60,152,113,.6);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+
+    .day-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:8px;padding:2px 2px 6px}
+    .day{
+      background:linear-gradient(160deg,#fff,#f0f7f3);border:1px solid rgba(255,255,255,.9);border-radius:10px;padding:9px 2px;text-align:center;
+      font-size:10px;color:var(--muted);cursor:pointer;box-shadow:0 3px 0 rgba(31,122,85,.14),0 5px 8px rgba(31,122,85,.10);transition:transform .15s,box-shadow .15s;
+    }
+    .day:hover{transform:translateY(-3px);box-shadow:0 6px 0 rgba(31,122,85,.14),0 10px 14px rgba(31,122,85,.16)}
+    .day b{display:block;font-size:14px;color:var(--ink)}
+    .day.done b{color:var(--green-dark)}
+    .day.done{background:linear-gradient(160deg,#e3f5ea,#c9ebd8);color:var(--green)}
+    .day.current{outline:2px solid var(--green);background:#fff}
+
+    .course-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;perspective:1000px}
+    .course-card.active-course{outline:2px solid var(--green)}
+    .course-card h4{margin:0 0 4px;font-size:14px}
+
+    /* ===== NÚT 3D ===== */
+    .btn{
+      background:linear-gradient(180deg,#34a074,#1f7a55);color:#fff;padding:11px 17px;border-radius:12px;font-weight:700;font-size:12px;
+      box-shadow:0 5px 0 #0f4a30,0 10px 16px rgba(15,74,48,.28),inset 0 1px 0 rgba(255,255,255,.35);
+      transition:transform .1s,box-shadow .1s,filter .15s;position:relative;top:0;
+    }
+    .btn:hover{filter:brightness(1.07);transform:translateY(-2px)}
+    .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0f4a30,0 3px 6px rgba(15,74,48,.3)}
+    .btn.light{background:linear-gradient(180deg,#ffffff,#e0f2e8);color:var(--green);box-shadow:0 5px 0 #a8cdb9,0 10px 16px rgba(31,122,85,.18),inset 0 1px 0 #fff}
+    .btn.light:active{box-shadow:0 1px 0 #a8cdb9,0 3px 6px rgba(31,122,85,.2)}
+    .btn.ghost{background:linear-gradient(180deg,#fafcfb,#e9efec);color:#43584c;box-shadow:0 5px 0 #c3d0c9,0 10px 14px rgba(40,70,55,.14),inset 0 1px 0 #fff}
+    .btn.ghost:active{box-shadow:0 1px 0 #c3d0c9,0 3px 6px rgba(40,70,55,.2)}
+    .btn.small{padding:8px 11px;font-size:11px;border-radius:10px;box-shadow:0 4px 0 #0f4a30,0 8px 12px rgba(15,74,48,.25),inset 0 1px 0 rgba(255,255,255,.35)}
+    .btn.small.light{box-shadow:0 4px 0 #a8cdb9,0 8px 12px rgba(31,122,85,.16),inset 0 1px 0 #fff}
+    .btn.small.ghost{box-shadow:0 4px 0 #c3d0c9,0 8px 12px rgba(40,70,55,.12),inset 0 1px 0 #fff}
+
+    .lesson-top{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
+    .lesson-top h2{margin:6px 0;font-size:22px}
+    .muted{color:var(--muted);font-size:12px;line-height:1.6}
+    .word-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;perspective:1000px}
+    .word-card{background:var(--glass-strong)}
+    .word-card .han{font-size:28px;font-weight:700;color:var(--green);text-shadow:0 2px 0 #fff,0 5px 8px rgba(31,122,85,.25);word-break:keep-all}
+    .word-card .py{font-size:13px;color:#b0782e;margin:5px 0}
+    .word-card p{font-size:12px;color:var(--muted);margin:4px 0 10px}
+    .wc-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    .field{
+      width:100%;border:1px solid rgba(31,122,85,.18);border-radius:12px;padding:12px 13px;background:rgba(255,255,255,.9);color:var(--ink);outline:none;
+      box-shadow:inset 0 3px 6px rgba(18,70,48,.08);transition:box-shadow .2s,border-color .2s;
+    }
+    .field:focus{border-color:#5fb68c;box-shadow:inset 0 2px 4px rgba(18,70,48,.06),0 0 0 4px rgba(95,182,140,.25)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+    .label{display:block;font-size:11px;color:var(--muted);margin:0 0 6px}
+
+    .chat{height:310px;overflow:auto;background:rgba(244,251,247,.85);border:1px solid rgba(31,122,85,.12);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:inset 0 4px 10px rgba(18,70,48,.08)}
+    .bubble{max-width:85%;padding:11px 14px;border-radius:15px;margin:9px 0;font-size:13px;line-height:1.6;box-shadow:0 4px 0 rgba(31,122,85,.10),0 8px 14px rgba(31,122,85,.10);cursor:pointer}
+    .bubble.teacher{background:#fff}
+    .bubble.user{background:linear-gradient(145deg,#e6f6ed,#cfeedd);margin-left:auto}
+    .bubble.fb{background:#fff8e8;cursor:default}
+    .bubble small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+
+    /* ===== FLASHCARD LẬT 3D ===== */
+    .flash{perspective:1200px;min-height:220px;cursor:pointer}
+    .flip-inner{position:relative;min-height:220px;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,.8,.2,1)}
+    .flash.flipped .flip-inner{transform:rotateY(180deg)}
+    .face{
+      position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+      background:linear-gradient(145deg,#f4fcf8,#d7efe2);box-shadow:0 8px 0 #a8cdb9,0 24px 36px -10px rgba(18,70,48,.4),inset 0 2px 0 #fff;
+    }
+    .face.back{transform:rotateY(180deg);background:linear-gradient(145deg,#2d8a62,#14563b);color:#fff;box-shadow:0 8px 0 #0f4a30,0 24px 36px -10px rgba(10,60,38,.6)}
+    .flash .han{font-size:46px;color:var(--green);font-weight:800;text-shadow:0 2px 0 #fff,0 6px 10px rgba(31,122,85,.3)}
+    .flash .py{color:#a16c27;margin:8px;font-size:15px}
+    .face.back .big{font-size:24px;font-weight:700}
+    .face.back .sub{margin-top:10px;font-size:13px;color:#d4efe0;line-height:1.6}
+
+    .quiz-q{padding:14px;border:1px solid rgba(255,255,255,.8);border-radius:14px;margin:12px 0;background:rgba(255,255,255,.6);box-shadow:0 4px 0 rgba(31,122,85,.10),0 8px 14px rgba(31,122,85,.08)}
+    .quiz-q label{display:block;margin:9px 0;font-size:13px;cursor:pointer}
+    .quiz-q fieldset{border:0;padding:0;margin:0;min-width:0}.quiz-q legend{font-weight:700;line-height:1.6}
+    .quiz-listen{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 16px}
+    .quiz-listen .btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 18px;font-size:16px;background:#12633f;color:white;box-shadow:none}
+    .quiz-listen .btn::before{content:"";border:solid transparent;border-width:8px 0 8px 13px;border-left-color:currentColor}
+    .study-tools{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:14px 0 20px}
+    .study-tools>div{flex:1;min-width:160px}.study-tools .btn{margin-bottom:4px}
+    .study-list{padding-left:22px;margin:8px 0;line-height:1.8;font-size:13px}
+    .grammar-item{padding:12px 0;border-bottom:1px solid rgba(31,122,85,.12);line-height:1.7;font-size:13px}
+    .grammar-item strong{font-size:17px;color:var(--green-dark)}
+    .quiz-review{padding:12px 0;border-top:1px solid rgba(31,122,85,.14);line-height:1.7;font-size:13px}
+    .btn:disabled{cursor:default;opacity:.62;transform:none;filter:none}
+    button:focus-visible,.flash:focus-visible{outline:3px solid var(--green);outline-offset:5px}
+    .flash-empty{min-height:220px;display:grid;place-items:center}
+    #courseReadiness{margin-top:18px}#courseReadiness p{margin:8px 0}
+
+    /* ===== GIÁO TRÌNH ===== */
+    .cur-week{margin:22px 0 8px;font-size:13px;color:var(--green-dark)}
+    .cur-week:first-child{margin-top:0}
+    .cur-item{display:flex;gap:14px;align-items:center;padding:11px 12px;margin:6px 0;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.55);
+      box-shadow:0 3px 0 rgba(31,122,85,.10),0 6px 10px rgba(31,122,85,.07);transition:transform .15s,box-shadow .15s}
+    .cur-item:hover{transform:translateX(4px)}
+    .cur-item b{font-size:13px}
+    .cur-n{flex:0 0 36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--green-dark);
+      background:linear-gradient(160deg,#fff,#e3f5ea);box-shadow:0 3px 0 rgba(31,122,85,.16)}
+    .cur-st{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+    .cur-item.done .cur-n{background:linear-gradient(160deg,#c9ebd8,#a9dcc0)}
+    .cur-item.done .cur-st{color:var(--green);font-weight:700}
+
+    /* ===== BẢNG CHỮ CÁI + TẬP VIẾT ===== */
+    .hg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+    .hg{padding:10px 2px;border-radius:14px;background:linear-gradient(160deg,#fff,#eef8f2);color:var(--ink);text-align:center;
+      box-shadow:0 4px 0 rgba(31,122,85,.16),0 8px 12px rgba(31,122,85,.10);transition:transform .12s,box-shadow .12s}
+    .hg:hover{transform:translateY(-3px)}
+    .hg:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(31,122,85,.16)}
+    .hg b{display:block;font-size:26px;color:var(--green)}
+    .hg small{font-size:10px;color:#b0782e}
+    .pad-wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+    #pad{width:min(100%,320px);aspect-ratio:1;border-radius:20px;background:#fff;border:1px solid rgba(31,122,85,.2);
+      box-shadow:inset 0 3px 8px rgba(18,70,48,.1),0 8px 0 #a8cdb9,0 18px 26px rgba(18,70,48,.18);touch-action:none;cursor:crosshair}
+    .pad-side{flex:1;min-width:220px}
+
+    .hist-row{padding:10px 0;border-bottom:1px solid rgba(31,122,85,.12);font-size:12px;display:flex;gap:10px;justify-content:space-between}
+    .hist-row b{color:var(--green-dark)}.hist-row span{color:var(--muted);white-space:nowrap}
+
+    .toast{position:fixed;right:22px;bottom:22px;background:linear-gradient(145deg,#2a5440,#183626);color:#fff;padding:13px 18px;border-radius:14px;box-shadow:0 6px 0 #0d2218,0 16px 26px rgba(0,0,0,.3);display:none;z-index:60;font-size:12px;max-width:320px}
+    .loading{cursor:progress}.loading .main{opacity:.6;pointer-events:none}
+    .empty{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+
+    /* ===== ĐĂNG NHẬP ===== */
+    .auth{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;padding:18px;background:rgba(214,238,225,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto}
+    body.auth-open .auth{display:flex}
+    body.auth-open .shell{filter:blur(6px);pointer-events:none;user-select:none}
+    .auth-card{
+      width:100%;max-width:400px;padding:30px 28px;border-radius:26px;text-align:center;background:var(--glass-strong);border:1px solid var(--line);box-shadow:var(--shadow-hover);
+      animation:rise .5s cubic-bezier(.2,.8,.2,1);
+    }
+    .auth-card .logo{margin:0 auto 12px}
+    .auth-card h2{margin:6px 0 4px;font-size:22px}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 6px}
+    .auth-tabs button{padding:11px;border-radius:12px;font-size:12px;font-weight:700;color:#4f6a5c;background:linear-gradient(180deg,#fafcfb,#e9efec);box-shadow:0 4px 0 #c3d0c9,inset 0 1px 0 #fff}
+    .auth-tabs button.active{color:#fff;background:linear-gradient(180deg,#34a074,#1f7a55);box-shadow:0 4px 0 #0f4a30,inset 0 1px 0 rgba(255,255,255,.35)}
+    .auth-card .label{text-align:left;margin-top:12px}
+    #authMsg{min-height:18px;margin:12px 0 0;color:#a2452a}
+    @media(max-width:900px){
+      .sidebar{width:72px;padding:16px 8px;inset:10px auto 10px 10px}
+      .brand{padding:4px 4px 20px;justify-content:center}
+      .brand .brandtext,.nav-label,.nav button span:not(.ico),.side-note{display:none}
+      .nav button{justify-content:center;padding:13px 5px}
+      .main{margin-left:94px;width:calc(100% - 94px);padding:16px 16px 40px}
+      .grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}
+    }
+    @media(max-width:600px){
+      .main{padding:12px 10px 35px}.topbar{padding:12px 14px}.topbar h1{font-size:20px}
+      .hero{padding:20px}.hero-art{font-size:46px}.hero h2{font-size:20px}
+      .grid{gap:10px}.stat{padding:14px}.stat strong{font-size:22px}
+      .word-grid{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}
+      .course-grid{grid-template-columns:1fr}
+      .study-tools>div{min-width:130px}.lesson-top{flex-wrap:wrap}.hist-row{flex-wrap:wrap}.hist-row span{white-space:normal}.quiz-q{padding:12px}
+      .cur-st{display:none}
+    }
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body class="auth-open">
+<div class="shell" inert>
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">한</div><div class="brandtext"><b>Korean Tutor</b><small>Học tiếng Hàn mỗi ngày</small></div></div>
+    <div class="nav-label">HỌC TẬP</div>
+    <nav class="nav">
+      <button class="active" data-view="dashboard"><span class="ico">⌂</span><span>Tổng quan</span></button>
+      <button data-view="curriculum"><span class="ico">▦</span><span>Giáo trình</span></button>
+      <button data-view="vocabulary"><span class="ico">단</span><span>Từ vựng</span></button>
+      <button data-view="hangul" title="Bảng chữ cái và tập viết"><span class="ico">ㄱ</span><span>Chữ cái &amp; tập viết</span></button>
+      <button data-view="speaking"><span class="ico">◖</span><span>Luyện hội thoại</span></button>
+      <button data-view="flashcards"><span class="ico">▤</span><span>Flashcard</span></button>
+      <button data-view="quiz"><span class="ico">✓</span><span>Kiểm tra</span></button>
+      <button data-view="progress"><span class="ico">▥</span><span>Báo cáo &amp; lịch sử</span></button>
+    </nav>
+    <div class="side-note"><b>꾸준함이 실력이다</b><br>Sự kiên trì tạo nên thực lực.<br>Chỉ cần tiến bộ một chút mỗi ngày.</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">PERSONAL KOREAN LEARNING</div><h1 id="pageTitle">Chào mừng trở lại!</h1></div>
+      <div class="topright">
+        <select class="field course-select" id="courseSelect" title="Chọn khóa học" onchange="switchCourse(this.value)"><option>Đang tải...</option></select>
+        <div class="user-actions">
+          <div class="user-pill" id="userName">👤 Học viên</div>
+          <button class="btn ghost small" onclick="logout()">⎋ Đăng xuất</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="view active" id="view-dashboard">
+      <div class="scene"><div class="hero tilt" data-tilt="3"><div style="position:relative;z-index:1"><div class="tag">당신의 한국어 여정 · HÀNH TRÌNH TIẾNG HÀN</div><h2>Mỗi ngày một bước tiến bộ.</h2><p>Học tiếng Hàn theo lộ trình rõ ràng: bắt đầu từ bảng chữ cái Hangul, phát âm, từ vựng, mẫu câu rồi đến hội thoại du lịch thực tế.</p><button class="btn light" style="margin-top:18px" onclick="openToday()">Tiếp tục bài học →</button></div><div class="hero-art">한국어</div></div></div>
+      <div class="grid">
+        <div class="stat tilt"><small>Ngày đã hoàn thành</small><strong id="statDays">0/0</strong><span id="statCourseName">Tiến độ khóa học</span></div>
+        <div class="stat tilt"><small>Từ vựng đã lưu</small><strong id="statWords">0</strong><span>Kho từ cá nhân</span></div>
+        <div class="stat tilt"><small>Bài kiểm tra</small><strong id="statQuizzes">0</strong><span>Lịch sử đánh giá</span></div>
+        <div class="stat tilt"><small>Mục cần ôn tập</small><strong id="statReview">0</strong><span>Ôn tập đúng lịch</span></div>
+      </div>
+      <div class="two-col">
+        <div class="panel"><h3 id="progTitle">Tiến độ khóa học</h3><div class="progress-line"><span id="overallBar" style="width:0%"></span></div><div class="muted" id="overallText">Bạn đã hoàn thành 0% lộ trình.</div><div class="section-head"><h3>Lịch học</h3><small id="daysSmall">0 ngày</small></div><div class="day-list" id="miniDays"></div></div>
+        <div class="panel"><h3>Bài học tiếp theo</h3><div class="muted" id="nextLessonText">Đang tải...</div><button class="btn" onclick="openToday()" style="margin-top:16px">Vào học ngay</button><hr style="border:0;border-top:1px solid rgba(31,122,85,.15);margin:22px 0"><h3>Mục tiêu học tập</h3><div class="muted" id="courseGoals" style="margin-bottom:12px">Học đều mỗi ngày, nghe và đọc lại nội dung; kiểm tra trước khi chuyển bài.</div><button class="btn ghost small" onclick="showView('profile')">Thiết lập hồ sơ</button></div>
+      </div>
+      <div class="section-head"><div><h3>Khóa học</h3><small class="muted">Chọn khóa học để tiếp tục lộ trình</small></div></div>
+      <div class="course-grid" id="courseGrid"></div>
+    </section>
+
+    <section class="view" id="view-curriculum">
+      <div class="section-head" style="margin-top:0"><div><h3 id="curriculumTitle">Giáo trình</h3><small class="muted" id="curriculumDesc">Từ nền tảng đến giao tiếp thực tế</small></div></div>
+      <div class="panel"><div id="curriculumList"></div></div>
+    </section>
+
+    <section class="view" id="view-lesson">
+      <div class="panel">
+        <div class="lesson-top"><div><div class="eyebrow" id="lessonWeek">TUẦN 1</div><h2 id="lessonTitle">Bài học 1</h2><div class="muted" id="lessonObjective"></div></div><button class="btn ghost small" onclick="showView('curriculum')">← Giáo trình</button></div>
+        <div class="section-head"><h3 id="lessonMinutes">Lịch thực hành trong ngày</h3></div><ol class="study-list" id="lessonTasks"></ol>
+        <div class="section-head"><h3>Từ vựng trọng tâm</h3><small>Nghe · Đọc · Viết · Ghi nhớ</small></div><div class="word-grid" id="lessonWords"></div>
+        <div class="section-head"><h3>Luyện phát âm</h3></div><div class="panel" style="background:rgba(244,251,247,.8);box-shadow:inset 0 3px 8px rgba(18,70,48,.08)"><p class="muted">Chọn nút nghe để trình duyệt đọc mẫu tiếng Hàn. Sau đó đọc lại thành tiếng, chú ý âm bật hơi, âm căng và phụ âm cuối. Chất lượng giọng đọc phụ thuộc trình duyệt và thiết bị.</p><button class="btn light" id="listenAll" onclick="speakLessonWords()">▶ Nghe mẫu các từ trong bài</button></div>
+        <div class="section-head"><h3>Ngữ pháp và ví dụ</h3></div><div id="lessonGrammar"></div>
+        <div class="section-head"><h3>Hội thoại mẫu</h3><small>Chạm vào câu để nghe</small></div><div class="chat" id="sampleDialogue"></div>
+        <div class="section-head"><h3>Bài tập thực hành</h3><small id="practiceCounter"></small></div><label class="muted" id="practicePrompt" for="practiceAnswer"></label><textarea class="field" id="practiceAnswer" rows="3" maxlength="500" style="margin-top:10px" placeholder="Nhập câu trả lời bằng tiếng Hàn (Hangul)..."></textarea><div class="study-tools"><button class="btn ghost small" id="practicePrev" onclick="movePractice(-1)">← Câu trước</button><button class="btn" id="practiceCheck" onclick="checkPractice()">Kiểm tra câu trả lời</button><button class="btn light small" id="practiceNext" onclick="movePractice(1)">Câu tiếp →</button></div><div id="practiceFeedback" class="muted" aria-live="polite"></div>
+        <div class="study-tools"><button class="btn light" onclick="completeLesson()">Đánh dấu hoàn thành</button><button class="btn ghost" onclick="showView('quiz')">Kiểm tra bài đang chọn →</button></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-vocabulary">
+      <div class="section-head" style="margin-top:0"><div><h3>Sổ tay từ vựng</h3><small class="muted">Lưu từ mới để ôn tập bất cứ lúc nào</small></div></div>
+      <div class="panel">
+        <div class="form-row"><div><label class="label">Tiếng Hàn (Hangul)</label><input class="field" id="vWord" placeholder="안녕하세요"></div><div><label class="label">Phiên âm (romanization)</label><input class="field" id="vRoman" placeholder="annyeonghaseyo"></div></div>
+        <div class="form-row"><div><label class="label">Nghĩa tiếng Việt</label><input class="field" id="vMeaning" placeholder="Xin chào"></div><div><label class="label">Chủ đề</label><input class="field" id="vTopic" placeholder="Giao tiếp"></div></div>
+        <label class="label">Ví dụ tiếng Hàn</label><input class="field" id="vExample" placeholder="안녕하세요? 만나서 반갑습니다."><label class="label" style="margin-top:10px">Nghĩa câu ví dụ</label><input class="field" id="vExampleMeaning" placeholder="Xin chào! Rất vui được gặp bạn.">
+        <button class="btn" style="margin-top:14px" onclick="addVocabulary()">＋ Lưu từ vựng</button>
+      </div>
+      <div class="section-head"><h3>Từ đã lưu</h3><small id="vocabCount">0 từ</small></div><div class="word-grid" id="vocabList"></div>
+    </section>
+
+    <section class="view" id="view-hangul">
+      <div class="section-head" style="margin-top:0"><div><h3>Bảng chữ cái Hangul &amp; tập viết</h3><small class="muted">Chạm vào ký tự để nghe mẫu và đặt làm chữ mẫu tập viết</small></div></div>
+      <div class="panel">
+        <h3>Nguyên âm (21)</h3><div class="hg-grid" id="hgVowels"></div>
+        <h3 style="margin-top:22px">Phụ âm (19)</h3><div class="hg-grid" id="hgCons"></div>
+        <p class="muted" style="margin-top:16px">Mỗi âm tiết nằm trong một ô vuông: phụ âm đầu + nguyên âm (+ phụ âm cuối). Ví dụ: ㅎ + ㅏ + ㄴ = 한. ㅇ ở đầu âm tiết là âm câm.</p>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h3>Tập viết</h3>
+        <div class="pad-wrap">
+          <canvas id="pad" width="320" height="320" aria-label="Bảng tập viết Hangul"></canvas>
+          <div class="pad-side">
+            <label class="label" for="padInput">Chữ mẫu (tối đa 4 ký tự)</label>
+            <input class="field" id="padInput" maxlength="4" value="가" onkeydown="if(event.key==='Enter')setPad($('padInput').value)">
+            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+              <button class="btn small" onclick="setPad($('padInput').value)">Đặt chữ mẫu</button>
+              <button class="btn light small" onclick="padGuide()">Xóa nét viết</button>
+              <button class="btn ghost small" onclick="speak($('padInput').value)">🔊 Nghe</button>
+            </div>
+            <p class="muted" style="margin-top:14px">Quy tắc nét: viết từ trái sang phải, từ trên xuống dưới. Trong một âm tiết, viết phụ âm đầu trước, nguyên âm sau, phụ âm cuối cùng. Dùng chuột hoặc ngón tay vẽ theo chữ mờ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-speaking">
+      <div class="section-head" style="margin-top:0"><div><h3>Luyện hội thoại</h3><small class="muted">Thực hành theo tình huống, từng lượt một</small></div></div>
+      <div class="panel">
+        <div class="form-row"><div><label class="label">Chọn tình huống</label><select class="field" id="scenario" onchange="startChat()"><option value="greeting">Chào hỏi và làm quen</option><option value="restaurant">Gọi món tại nhà hàng</option><option value="hotel">Nhận phòng khách sạn</option><option value="travel">Đi taxi khi du lịch</option><option value="shopping">Mua sắm và trả giá</option></select></div><div><label class="label">Mức độ trợ giúp</label><select class="field" id="difficulty" onchange="startChat()"><option>Cơ bản · Có phiên âm và nghĩa</option><option>Trung cấp · Chỉ có nghĩa tiếng Việt</option><option>Nâng cao · Chỉ tiếng Hàn</option></select></div></div>
+        <div class="chat" id="chatBox"></div>
+        <div style="display:flex;gap:10px"><input class="field" id="chatInput" placeholder="Nhập câu trả lời bằng tiếng Hàn..." onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">Gửi</button></div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn light small" onclick="startVoiceInput()">🎙 Nhập bằng giọng nói</button><button class="btn ghost small" onclick="speakLast()">🔊 Nghe câu tiếng Hàn gần nhất</button><button class="btn ghost small" onclick="showHint()">💡 Gợi ý câu trả lời</button><button class="btn ghost small" onclick="startChat()">Làm mới hội thoại</button></div>
+        <p class="muted" id="voiceStatus">Nhận dạng giọng nói cần trình duyệt hỗ trợ Web Speech API (nên dùng Chrome). Trình duyệt có thể yêu cầu quyền micro.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-flashcards">
+      <div class="section-head" style="margin-top:0"><div><h3>Flashcard</h3><small class="muted">Chạm vào thẻ để lật · tự kiểm tra khả năng nhớ từ</small></div></div>
+      <div class="panel"><div class="study-tools"><div><label class="label" for="flashSource">Nguồn từ vựng</label><select class="field" id="flashSource" onchange="changeFlashSource()"><option value="lesson">Bài đang chọn</option><option value="learned">Từ đã học và bài ôn</option><option value="notebook">Sổ tay cá nhân</option></select></div><div><label class="label" for="flashDay">Bài học</label><select class="field" id="flashDay" onchange="setStudyDay(this.value)"></select></div></div><div class="flash" id="flashCard" role="button" tabindex="0" aria-label="Lật thẻ từ vựng" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('flipped')}"></div><div style="display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap"><button class="btn ghost" id="flashPrev" onclick="prevCard()">← Trước</button><button class="btn light" id="flashListen" onclick="speakCurrentCard()">🔊 Nghe</button><button class="btn" id="flashNext" onclick="nextCard()">Tiếp theo →</button></div><div class="muted" style="text-align:center;margin-top:12px" id="flashCounter">0/0</div></div>
+    </section>
+
+    <section class="view" id="view-quiz">
+      <div class="section-head" style="margin-top:0"><div><h3>Kiểm tra kiến thức</h3><small class="muted">Đọc, nghe và nhớ từ theo nội dung khóa học</small></div></div>
+      <div class="panel"><div class="study-tools"><div><label class="label" for="quizSource">Phạm vi kiểm tra</label><select class="field" id="quizSource" onchange="renderQuiz(true)"><option value="lesson">Bài đang chọn (10 câu)</option><option value="cumulative">Tích lũy từ bài đã học và bài ôn (20 câu)</option></select></div><div><label class="label" for="quizDay">Bài học</label><select class="field" id="quizDay" onchange="setStudyDay(this.value)"></select></div><button class="btn ghost small" onclick="renderQuiz(true)">Làm lại bộ câu hỏi</button></div><p class="muted" id="quizScope"></p><div id="quizQuestions"></div><button class="btn" id="quizSubmit" onclick="submitQuiz()">Nộp bài và chấm điểm</button><div id="quizResult" style="margin-top:16px" aria-live="polite"></div></div>
+    </section>
+
+    <section class="view" id="view-progress">
+      <div class="section-head" style="margin-top:0"><div><h3>Báo cáo tiến độ &amp; lịch sử</h3><small class="muted">Tiến độ và lịch sử học tập được lưu tự động</small></div><button class="btn light small" onclick="loadData(true)">↻ Làm mới</button></div>
+      <div class="panel"><h3>Kết quả học tập</h3><div class="progress-line"><span id="reportBar" style="width:0%"></span></div><p class="muted" id="reportText">Chưa có dữ liệu học tập.</p><div id="courseReadiness" class="muted"></div><div id="reportRows"></div></div>
+      <div class="panel" style="margin-top:18px"><h3>Lịch sử hoạt động</h3><div id="historyRows"></div></div>
+    </section>
+
+    <section class="view" id="view-profile">
+      <div class="panel"><h3>Hồ sơ người học</h3><div class="form-row"><div><label class="label">Tên hiển thị</label><input class="field" id="profileName" placeholder="Tên của bạn"></div><div><label class="label">Mục tiêu mỗi ngày (phút)</label><input class="field" id="profileGoal" type="number" value="20"></div></div><label class="label">Ghi chú mục tiêu</label><textarea class="field" id="profileNotes" rows="3" placeholder="Ví dụ: ưu tiên giao tiếp khi đi du lịch Hàn Quốc"></textarea><button class="btn" style="margin-top:14px" onclick="saveProfile()">Lưu hồ sơ</button></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="auth" id="authBox">
+  <div class="auth-card">
+    <div class="logo">한</div>
+    <h2>Korean Tutor</h2>
+    <div class="muted">Đăng nhập để lưu tiến độ học riêng của bạn</div>
+    <div class="auth-tabs"><button id="tabLogin" class="active" onclick="authTab('login')">Đăng nhập</button><button id="tabReg" onclick="authTab('register')">Tạo tài khoản</button></div>
+    <label class="label" for="aUser">Tên đăng nhập</label>
+    <input class="field" id="aUser" autocomplete="username" maxlength="20" placeholder="vd: lan.nguyen" onkeydown="if(event.key==='Enter')submitAuth()">
+    <div id="regName" style="display:none"><label class="label">Tên hiển thị (không bắt buộc)</label><input class="field" id="aName" maxlength="40" placeholder="Tên của bạn"></div>
+    <label class="label" for="aPass">Mật khẩu</label>
+    <input class="field" id="aPass" type="password" autocomplete="current-password" maxlength="64" onkeydown="if(event.key==='Enter')submitAuth()">
+    <div id="regPass2" style="display:none"><label class="label">Nhập lại mật khẩu</label><input class="field" id="aPass2" type="password" autocomplete="new-password" maxlength="64" onkeydown="if(event.key==='Enter')submitAuth()"></div>
+    <button class="btn" id="authBtn" style="margin-top:18px;width:100%" onclick="submitAuth()">Đăng nhập</button>
+    <p class="muted" id="authMsg" role="status"></p>
+    <p class="muted" style="margin-bottom:0">Tên đăng nhập gồm chữ thường không dấu, số, dấu chấm hoặc gạch dưới. Hệ thống không dùng email nên hãy nhớ kỹ mật khẩu.</p>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HANGUL=/[\uAC00-\uD7A3]/;
+const IS_JAMO=/^[\u3131-\u3163]$/;
+const INI='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',VOW='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const VOWELS=[['ㅏ','a'],['ㅑ','ya'],['ㅓ','eo'],['ㅕ','yeo'],['ㅗ','o'],['ㅛ','yo'],['ㅜ','u'],['ㅠ','yu'],['ㅡ','eu'],['ㅣ','i'],['ㅐ','ae'],['ㅒ','yae'],['ㅔ','e'],['ㅖ','ye'],['ㅘ','wa'],['ㅙ','wae'],['ㅚ','oe'],['ㅝ','wo'],['ㅞ','we'],['ㅟ','wi'],['ㅢ','ui']];
+const CONS=[['ㄱ','g/k'],['ㄴ','n'],['ㄷ','d/t'],['ㄹ','r/l'],['ㅁ','m'],['ㅂ','b/p'],['ㅅ','s'],['ㅇ','-/ng'],['ㅈ','j'],['ㅊ','ch'],['ㅋ','k'],['ㅌ','t'],['ㅍ','p'],['ㅎ','h'],['ㄲ','kk'],['ㄸ','tt'],['ㅃ','pp'],['ㅆ','ss'],['ㅉ','jj']];
+const TITLES={dashboard:'Chào mừng trở lại!',curriculum:'Giáo trình',lesson:'Bài học',vocabulary:'Sổ tay từ vựng',hangul:'Chữ cái & tập viết',speaking:'Luyện hội thoại',flashcards:'Flashcard',quiz:'Kiểm tra',progress:'Báo cáo & lịch sử',profile:'Hồ sơ người học'};
+
+/* Kịch bản hội thoại luyện nói: [lời giáo viên, câu trả lời mẫu] dạng "hàn|phiên âm|nghĩa" */
+const SCEN={
+ greeting:[
+  ['안녕하세요? 이름이 뭐예요?|annyeonghaseyo? ireumi mwoyeyo?|Xin chào! Bạn tên là gì?','안녕하세요. 제 이름은 란이에요.|annyeonghaseyo. je ireumeun ranieyo.|Xin chào. Tên tôi là Lan.'],
+  ['어느 나라 사람이에요?|eoneu nara saramieyo?|Bạn là người nước nào?','저는 베트남 사람이에요.|jeoneun beteunam saramieyo.|Tôi là người Việt Nam.'],
+  ['한국어를 공부해요?|hangugeoreul gongbuhaeyo?|Bạn có học tiếng Hàn không?','네, 한국어를 공부해요.|ne, hangugeoreul gongbuhaeyo.|Vâng, tôi học tiếng Hàn.'],
+  ['만나서 반가워요!|mannaseo bangawoyo!|Rất vui được gặp bạn!','저도 반갑습니다.|jeodo bangapseumnida.|Tôi cũng rất vui.']],
+ restaurant:[
+  ['어서 오세요. 몇 분이세요?|eoseo oseyo. myeot buniseyo?|Xin chào. Mấy người ạ?','두 명이에요.|du myeongieyo.|Hai người.'],
+  ['주문하시겠어요?|jumunhasigesseoyo?|Bạn gọi món chưa ạ?','비빔밥 두 개 주세요.|bibimbap du gae juseyo.|Cho tôi hai phần cơm trộn.'],
+  ['맵게 해 드릴까요?|maepge hae deurilkkayo?|Bạn có muốn cay không?','아니요, 안 맵게 해 주세요.|aniyo, an maepge hae juseyo.|Không, xin làm không cay.'],
+  ['더 필요한 거 있으세요?|deo piryohan geo isseuseyo?|Bạn cần gì thêm không?','물 좀 주세요. 계산해 주세요.|mul jom juseyo. gyesanhae juseyo.|Cho tôi nước. Xin tính tiền.']],
+ hotel:[
+  ['어서 오세요. 예약하셨어요?|eoseo oseyo. yeyakhasyeosseoyo?|Xin chào. Bạn đã đặt phòng chưa?','네, 예약했어요.|ne, yeyakhaesseoyo.|Vâng, tôi đã đặt phòng.'],
+  ['성함이 어떻게 되세요?|seonghami eotteoke doeseyo?|Tên của bạn là gì ạ?','제 이름은 응우옌이에요.|je ireumeun eungueonieyo.|Tên tôi là Nguyễn.'],
+  ['여권을 보여 주세요.|yeogworeul boyeo juseyo.|Xin cho xem hộ chiếu.','여기 있어요.|yeogi isseoyo.|Đây ạ.'],
+  ['아침 식사는 일곱 시부터예요.|achim siksaneun ilgop sibuteoyeyo.|Bữa sáng từ 7 giờ.','와이파이 비밀번호가 뭐예요?|waipai bimilbeonhoga mwoyeyo?|Mật khẩu Wi-Fi là gì?']],
+ travel:[
+  ['어디로 가세요?|eodiro gaseyo?|Bạn đi đâu ạ?','명동으로 가 주세요.|myeongdongeuro ga juseyo.|Xin chở tôi đến Myeongdong.'],
+  ['삼십 분쯤 걸려요.|samsip bunjjeum geollyeoyo.|Khoảng 30 phút.','네, 괜찮아요.|ne, gwaenchanayo.|Vâng, không sao.'],
+  ['다 왔어요. 여기에서 세워 드릴까요?|da wasseoyo. yeogieseo sewo deurilkkayo?|Đến nơi rồi. Dừng ở đây nhé?','네, 여기에서 세워 주세요.|ne, yeogieseo sewo juseyo.|Vâng, xin dừng ở đây.'],
+  ['이만 이천 원이에요.|iman icheon wonieyo.|22.000 won ạ.','카드로 계산해도 돼요?|kadeuro gyesanhaedo dwaeyo?|Tôi trả bằng thẻ được không?']],
+ shopping:[
+  ['찾으시는 거 있으세요?|chajeusineun geo isseuseyo?|Bạn tìm gì ạ?','티셔츠를 보고 있어요.|tisyeocheureul bogo isseoyo.|Tôi đang xem áo thun.'],
+  ['이건 어때요?|igeon eottaeyo?|Cái này thế nào?','입어 봐도 돼요?|ibeo bwado dwaeyo?|Tôi mặc thử được không?'],
+  ['네, 사이즈는 어떻게 되세요?|ne, saijeuneun eotteoke doeseyo?|Vâng, bạn mặc cỡ nào?','작은 사이즈 주세요.|jageun saijeu juseyo.|Cho tôi cỡ nhỏ.'],
+  ['삼만 원이에요.|samman wonieyo.|30.000 won.','조금 깎아 주세요.|jogeum kkakka juseyo.|Giảm giá chút nhé.']]
+};
+
+function emptyData(){return{username:'',profile:{},courses:[],courseId:'',totalDays:0,curriculum:[],progress:[],quizzes:[],vocabulary:[],reviews:[],history:[]}}
+let TOKEN='',DATA=emptyData(),authMode='login',currentDay=1,nextDay=1,learningCourseId='';
+let flashIndex=0,flashWords=[],quizState=null,practiceList=[],practiceIndex=0,lessonKey='',curLesson=null;
+let chat={scen:'greeting',step:0,done:false,lastKo:'',hint:null};
+let padLetter='가';
+
+const store={
+  get(){try{return localStorage.getItem('kt_token')||''}catch(e){return window.__kt||''}},
+  set(v){window.__kt=v;try{localStorage.setItem('kt_token',v)}catch(e){}},
+  clear(){window.__kt='';try{localStorage.removeItem('kt_token')}catch(e){}}
+};
+let toastTimer=0;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3400)}
+function norm(s){return String(s||'').normalize('NFC').replace(/[\s.,!?~'"“”‘’·\-]/g,'').toLowerCase()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ===== Giọng đọc tiếng Hàn ===== */
+function compose(i,v){return String.fromCharCode(0xAC00+(INI.indexOf(i)*21+VOW.indexOf(v))*28)}
+function sayText(t){t=String(t||'');if(IS_JAMO.test(t)){if(INI.includes(t))return compose(t,'ㅏ');if(VOW.includes(t))return compose('ㅇ',t)}return t}
+let voiceWarned=false;
+function speak(t,rate){
+  const s=window.speechSynthesis;
+  if(!s||!window.SpeechSynthesisUtterance){toast('Thiết bị chưa hỗ trợ giọng đọc.');return null}
+  const u=new window.SpeechSynthesisUtterance(sayText(t));
+  u.lang='ko-KR';u.rate=rate||.85;
+  const v=s.getVoices().find(x=>/^ko[-_]KR/i.test(x.lang));
+  if(v)u.voice=v;
+  else if(s.getVoices().length&&!voiceWarned){voiceWarned=true;toast('Thiết bị chưa có giọng tiếng Hàn. Hãy cài giọng Korean trong cài đặt hệ thống.')}
+  s.cancel();s.speak(u);return u;
+}
+
+/* ===== Gọi máy chủ ===== */
+const APPS_SCRIPT_WEB_APP_URL='https://script.google.com/macros/s/AKfycby2yT1LwSYAEk0MfXU-o6I5Y4dXzX4KGZRi9aIivPr7ncQIgDid3BcQE1LxzqOWpCEt/exec';
+function trustedAppsScriptOrigin(origin){
+  try{
+    const url=new URL(origin),host=url.hostname;
+    return url.origin===origin&&url.protocol==='https:'&&!url.port&&
+      (host==='script.google.com'||host==='script.googleusercontent.com'||host.endsWith('.script.googleusercontent.com')||host.endsWith('-script.googleusercontent.com'));
+  }catch(_){return false}
+}
+function createKoreanBridgeClient(endpoint){
+  if(!window.crypto||!window.crypto.getRandomValues)throw new Error('Trình duyệt chưa hỗ trợ kết nối bảo mật.');
+  const bytes=new Uint8Array(32);window.crypto.getRandomValues(bytes);
+  const channel=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const pending=new Map();
+  let targetWindow=null,targetOrigin='',requestNumber=0,readyDone=false,readyResolve,readyReject;
+  const ready=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject});
+  // The bridge can time out while the visitor is still reading the sign-in form.
+  ready.catch(error=>{if(document.body.classList.contains('auth-open'))$('authMsg').textContent=error.message});
+  const frame=document.createElement('iframe');
+  frame.title='Kết nối máy chủ học tập';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
+  frame.hidden=true;frame.referrerPolicy='no-referrer';
+  function inBridgeFrame(source){
+    try{
+      for(let i=0;source&&i<12;i++){
+        if(source===frame.contentWindow)return true;
+        if(source===source.parent)break;
+        source=source.parent;
+      }
+    }catch(_){}
+    return false;
+  }
+  const finishReady=(error,source,origin)=>{
+    if(readyDone)return;
+    if(error){readyDone=true;clearTimeout(readyTimer);readyReject(error);return}
+    readyDone=true;clearTimeout(readyTimer);targetWindow=source;targetOrigin=origin;readyResolve();
+  };
+  const readyTimer=setTimeout(()=>finishReady(new Error('Không kết nối được máy chủ Google. Vui lòng tải lại trang.')),30000);
+  frame.addEventListener('error',()=>finishReady(new Error('Không tải được kết nối Google. Vui lòng thử lại.')),{once:true});
+  window.addEventListener('message',event=>{
+    const message=event.data;
+    if(!message||typeof message!=='object'||message.channel!==channel)return;
+    if(message.type==='korean-rpc-ready'){
+      if(readyDone||!trustedAppsScriptOrigin(event.origin)||!inBridgeFrame(event.source))return;
+      finishReady(null,event.source,event.origin);
+      return;
+    }
+    if(!targetWindow||event.source!==targetWindow||event.origin!==targetOrigin||message.type!=='korean-rpc-result'||typeof message.id!=='string')return;
+    const item=pending.get(message.id);if(!item)return;
+    clearTimeout(item.timer);pending.delete(message.id);
+    if(message.ok===true&&Object.hasOwn(message,'result'))item.resolve(message.result);
+    else item.reject(new Error(message.error&&typeof message.error.message==='string'?message.error.message.slice(0,500):'Không xử lý được yêu cầu Google. Vui lòng thử lại.'));
+  });
+  const bridgeUrl=new URL(endpoint);bridgeUrl.searchParams.set('bridge','1');bridgeUrl.searchParams.set('channel',channel);frame.src=bridgeUrl.href;
+  document.body.appendChild(frame);
+  return{
+    call(method,args){
+      return ready.then(()=>new Promise((resolve,reject)=>{
+        if(requestNumber>=9999999999||pending.size>=32){reject(new Error('Vui lòng chờ các yêu cầu trước hoàn tất.'));return}
+        const id='r'+(++requestNumber);
+        const timer=setTimeout(()=>{pending.delete(id);reject(new Error('Máy chủ phản hồi chậm. Hãy tải lại để kiểm tra dữ liệu trước khi thử lại.'))},60000);
+        pending.set(id,{resolve,reject,timer});
+        try{targetWindow.postMessage({type:'korean-rpc-request',channel,id,method,args},targetOrigin)}
+        catch(error){clearTimeout(timer);pending.delete(id);reject(new Error('Không gửi được yêu cầu tới Google. Vui lòng thử lại.'))}
+      }));
+    }
+  };
+}
+function hasAppsScriptRun(){return typeof google!=='undefined'&&!!(google.script&&google.script.run)}
+let bridgeClient=null;
+if(!hasAppsScriptRun()){
+  try{
+    if(window.self!==window.top||window.location.origin!=='https://huynhcokho.github.io')throw new Error('Hãy mở trang Korean Tutor chính thức để đăng nhập.');
+    bridgeClient=createKoreanBridgeClient(APPS_SCRIPT_WEB_APP_URL);
+  }
+  catch(error){bridgeClient={call:()=>Promise.reject(error)}}
+}
+function callAppServer(fn,args,success,failure){
+  const onSuccess=typeof success==='function'?success:()=>{};
+  const onFailure=typeof failure==='function'?failure:()=>{};
+  if(hasAppsScriptRun()){
+    google.script.run
+      .withSuccessHandler(reply=>{
+        if(reply&&reply.ok===true)onSuccess(reply.result);
+        else onFailure(new Error(reply?.error?.message||'Không xử lý được yêu cầu. Vui lòng thử lại.'));
+      })
+      .withFailureHandler(()=>onFailure(new Error('Không kết nối được máy chủ Google. Vui lòng thử lại.')))
+      .bridgeCall(fn,args);
+    return;
+  }
+  if(!bridgeClient){onFailure(new Error('Kết nối Google chưa sẵn sàng. Vui lòng tải lại trang.'));return}
+  bridgeClient.call(fn,args).then(onSuccess,onFailure);
+}
+function authFail(e){
+  const m=(e&&e.message)||String(e);
+  if(m.indexOf('AUTH_REQUIRED')>-1){showAuth('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');return true}
+  return false;
+}
+function callServer(fn,arg,success,failure){
+  document.body.classList.add('loading');
+  callAppServer(fn,[TOKEN,arg],res=>{document.body.classList.remove('loading');if(success)success(res)},err=>{document.body.classList.remove('loading');if(failure)failure(err);if(!authFail(err))toast((err&&err.message)||String(err))});
+}
+function loadData(showToast){
+  if(!TOKEN){showAuth();return}
+  document.body.classList.add('loading');
+  const session=TOKEN;
+  if(document.body.classList.contains('auth-open')){$('authBtn').disabled=true;$('authMsg').textContent='Đang tải bài học…'}
+  callAppServer('getBootstrapData',[session],d=>{
+    if(TOKEN!==session)return;
+    document.body.classList.remove('loading');$('authBtn').disabled=false;
+    DATA=d;hideAuth();renderAll();if(showToast===true)toast('Đã làm mới dữ liệu.');
+  },e=>{
+    if(TOKEN!==session)return;
+    document.body.classList.remove('loading');$('authBtn').disabled=false;
+    if(authFail(e))return;
+    const msg='Không tải được dữ liệu: '+e.message;
+    if(document.body.classList.contains('auth-open'))$('authMsg').textContent=msg;else toast(msg);
+  });
+}
+
+/* ===== Đăng nhập / tài khoản ===== */
+function showAuth(msg){
+  TOKEN='';store.clear();
+  document.body.classList.add('auth-open');
+  document.querySelector('.shell').inert=true;
+  $('authMsg').textContent=msg||'';$('aPass').value='';$('aPass2').value='';
+}
+function hideAuth(){document.body.classList.remove('auth-open');document.querySelector('.shell').inert=false}
+function authTab(mode){
+  authMode=mode;
+  $('tabLogin').classList.toggle('active',mode==='login');
+  $('tabReg').classList.toggle('active',mode==='register');
+  $('regName').style.display=mode==='register'?'block':'none';
+  $('regPass2').style.display=mode==='register'?'block':'none';
+  $('authBtn').textContent=mode==='login'?'Đăng nhập':'Tạo tài khoản';
+  $('aPass').autocomplete=mode==='login'?'current-password':'new-password';
+  $('authMsg').textContent='';
+}
+function submitAuth(){
+  if($('authBtn').disabled)return;
+  const username=$('aUser').value.trim(),password=$('aPass').value;
+  if(!username||!password){$('authMsg').textContent='Vui lòng nhập tên đăng nhập và mật khẩu.';return}
+  if(authMode==='register'&&password!==$('aPass2').value){$('authMsg').textContent='Mật khẩu nhập lại không khớp.';return}
+  const fn=authMode==='login'?'login':'register';
+  const btn=$('authBtn');btn.disabled=true;$('authMsg').textContent='Đang xử lý...';
+  callAppServer(fn,[{username:username,password:password,displayName:$('aName').value}],r=>{
+      btn.disabled=false;TOKEN=r.token;store.set(TOKEN);
+      $('aPass').value='';$('aPass2').value='';$('authMsg').textContent='';
+      resetUi();loadData();showView('dashboard');
+    },e=>{btn.disabled=false;$('authMsg').textContent=(e&&e.message)||String(e)});
+}
+function resetUi(){
+  learningCourseId='';lessonKey='';quizState=null;flashIndex=0;curLesson=null;
+  ['vWord','vRoman','vMeaning','vTopic','vExample','vExampleMeaning','chatInput','practiceAnswer'].forEach(id=>{if($(id))$(id).value=''});
+  startChat();
+}
+function logout(){
+  showAuth('Bạn đã đăng xuất.');
+  DATA=emptyData();resetUi();renderAll();showView('dashboard');
+}
+
+/* ===== Điều hướng ===== */
+function showView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
+  const navKey=v==='lesson'?'curriculum':v;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===navKey));
+  $('pageTitle').textContent=TITLES[v]||'Korean Tutor';
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  window.scrollTo(0,0);
+  if(v==='flashcards')renderFlashcard();
+  if(v==='quiz')renderQuiz();
+  if(v==='hangul')padGuide();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+
+/* ===== Truy cập dữ liệu ===== */
+function getLesson(day){return DATA.curriculum.find(c=>Number(c.day)===Number(day))}
+function curCourse(){return DATA.courses.find(c=>c.id===DATA.courseId)||{name:'Khóa học',description:''}}
+function doneDays(){return [...new Set(DATA.progress.filter(x=>x.status==='completed').map(x=>Number(x.day)))]}
+function wordsOf(lessons){
+  const seen=new Set(),out=[];
+  lessons.forEach(l=>((l&&l.vocab)||[]).forEach(v=>{if(!v[0]||!v[2]||seen.has(v[0]))return;seen.add(v[0]);out.push({ko:v[0],rom:v[1],vi:v[2]})}));
+  return out;
+}
+function scoped(day){
+  const days=new Set([Number(day)]);
+  doneDays().forEach(d=>{if(d<=day)days.add(d)});
+  const cur=getLesson(day);
+  ((cur&&cur.content&&cur.content.reviewDays)||[]).forEach(d=>{if(d<=day)days.add(Number(d))});
+  return DATA.curriculum.filter(c=>days.has(c.day));
+}
+
+/* ===== Hiển thị tổng ===== */
+function renderAll(){
+  const cur=DATA.curriculum,dd=doneDays();
+  const next=cur.find(c=>!dd.includes(c.day));
+  nextDay=next?next.day:(cur.length?cur[cur.length-1].day:1);
+  if(learningCourseId!==DATA.courseId){learningCourseId=DATA.courseId;currentDay=nextDay;flashIndex=0;quizState=null;lessonKey=''}
+  if(!getLesson(currentDay))currentDay=nextDay;
+  const total=DATA.totalDays||cur.length;
+  const done=dd.filter(d=>cur.some(c=>c.day===d)).length;
+  const pct=total?Math.round(done/total*100):0;
+  const course=curCourse();
+  $('statDays').textContent=done+'/'+total;
+  $('statCourseName').textContent=course.name;
+  $('statWords').textContent=DATA.vocabulary.length;
+  $('statQuizzes').textContent=DATA.quizzes.length;
+  $('statReview').textContent=DATA.reviews.filter(x=>x.status==='due').length;
+  $('progTitle').textContent='Tiến độ · '+course.name;
+  $('daysSmall').textContent=total+' ngày';
+  $('overallBar').style.width=pct+'%';
+  $('overallText').textContent=`Bạn đã hoàn thành ${pct}% lộ trình (${done}/${total} ngày).`;
+  $('reportBar').style.width=pct+'%';
+  $('reportText').textContent=`${course.name}: hoàn thành ${done} trên ${total} ngày · ${pct}%`;
+  $('curriculumTitle').textContent='Giáo trình · '+course.name;
+  $('curriculumDesc').textContent=course.description||'Lộ trình học theo từng ngày';
+  $('userName').textContent='👤 '+(DATA.profile.learnerName||DATA.username||'Học viên');
+  $('profileName').value=DATA.profile.learnerName||'';
+  $('profileGoal').value=DATA.profile.dailyGoal||20;
+  $('profileNotes').value=DATA.profile.notes||'';
+  if(cur.length){
+    const l=getLesson(nextDay);
+    $('nextLessonText').textContent=next?`Ngày ${next.day} · ${next.title}`:'Bạn đã đánh dấu hoàn thành khóa này. Hãy làm bài kiểm tra tích lũy và ôn lại phần còn yếu.';
+  }else $('nextLessonText').textContent='Khóa này chưa có bài học.';
+  renderStudySelectors();renderCourseSelect();renderCourseGrid();renderMiniDays();renderCurriculum();
+  renderVocabulary();renderFlashcard();renderReport();renderHistory();renderQuiz();
+  const key=DATA.courseId+'|'+currentDay;
+  if(cur.length&&lessonKey!==key){renderLesson()}
+}
+
+/* ===== Khóa học ===== */
+function renderCourseSelect(){
+  const sel=$('courseSelect');
+  sel.innerHTML=DATA.courses.length?DATA.courses.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (${c.done}/${c.total})</option>`).join(''):'<option>Chưa có khóa học</option>';
+  sel.value=DATA.courseId;
+}
+function renderCourseGrid(){
+  $('courseGrid').innerHTML=DATA.courses.map(c=>{
+    const pct=c.total?Math.round(c.done/c.total*100):0;
+    return `<div class="panel course-card tilt${c.id===DATA.courseId?' active-course':''}"><h4>${esc(c.name)}</h4><div class="muted">${esc(c.description||'')}</div><div class="progress-line"><span style="width:${pct}%"></span></div><div class="muted">${c.done}/${c.total} ngày · ${pct}%</div><button class="btn small ${c.id===DATA.courseId?'light':''}" style="margin-top:10px" onclick="switchCourse('${esc(c.id)}')">${c.id===DATA.courseId?'Đang học khóa này':'Học khóa này'}</button></div>`;
+  }).join('')||'<div class="empty">Chưa có khóa học nào.</div>';
+}
+function switchCourse(id){
+  if(!id||id===DATA.courseId){if(id===DATA.courseId)showView('dashboard');return}
+  callServer('setCurrentCourse',id,()=>{loadData();showView('dashboard')},()=>{renderCourseSelect()});
+}
+function renderMiniDays(){
+  const dd=doneDays();
+  $('miniDays').innerHTML=DATA.curriculum.map(c=>`<div class="day${dd.includes(c.day)?' done':''}${c.day===nextDay&&!dd.includes(c.day)?' current':''}" onclick="openLesson(${c.day})" title="${esc(c.title)}"><b>${c.day}</b>${dd.includes(c.day)?'✓':'ngày'}</div>`).join('');
+}
+function renderCurriculum(){
+  const dd=doneDays();let html='',last=null;
+  DATA.curriculum.forEach(c=>{
+    if(c.week!==last){html+=`<h4 class="cur-week">${esc(c.week)}</h4>`;last=c.week}
+    const done=dd.includes(c.day),review=c.content&&c.content.kind==='review';
+    html+=`<div class="cur-item${done?' done':''}" onclick="openLesson(${c.day})"><span class="cur-n">${c.day}</span><div><b>${esc(c.title)}</b><div class="muted">${esc(c.objective)}</div></div><span class="cur-st">${done?'✓ Đã học':review?'Ôn tập':'Chưa học'}</span></div>`;
+  });
+  $('curriculumList').innerHTML=html||'<div class="empty">Khóa này chưa có bài học.</div>';
+}
+function openToday(){openLesson(nextDay)}
+function openLesson(day){currentDay=Number(day);renderLesson();syncDaySelects();showView('lesson')}
+
+/* ===== Bài học ===== */
+function exercisesFor(l){
+  const out=[];
+  if(l.practice&&l.practice.prompt&&l.practice.answer)out.push({prompt:l.practice.prompt,answer:l.practice.answer,roman:l.practice.roman,explanation:l.practice.answer+(l.practice.roman?' ('+l.practice.roman+')':'')});
+  l.vocab.filter(v=>v[0]&&v[2]&&HANGUL.test(v[0])&&!/[\/]/.test(v[0])&&v[0]!==(l.practice&&l.practice.answer)).forEach(v=>out.push({prompt:'Viết tiếng Hàn cho: “'+v[2]+'”.',answer:v[0],roman:v[1],explanation:v[0]+' ('+v[1]+') nghĩa là '+v[2]+'.'}));
+  return out.slice(0,10);
+}
+function renderLesson(){
+  const l=getLesson(currentDay);
+  if(!l){curLesson=null;return}
+  curLesson=l;lessonKey=DATA.courseId+'|'+currentDay;
+  const c=l.content||{};
+  $('lessonWeek').textContent=l.week||'';
+  $('lessonTitle').textContent='Ngày '+l.day+': '+l.title;
+  $('lessonObjective').textContent=l.objective||'';
+  $('lessonMinutes').textContent='Lịch thực hành trong ngày'+(c.minutes?' · khoảng '+c.minutes+' phút':'');
+  const tasks=c.tasks&&c.tasks.length?c.tasks:['Nghe và đọc to từ vựng','Chép lại bằng Hangul','Làm bài tập và bài kiểm tra'];
+  $('lessonTasks').innerHTML=tasks.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('lessonWords').innerHTML=l.vocab.map((v,i)=>{
+    const size=v[0].length>14?15:v[0].length>8?18:v[0].length>4?22:28;
+    return `<div class="word-card tilt"><div class="han" style="font-size:${size}px">${esc(v[0])}</div><div class="py">${esc(v[1])}</div><p>${esc(v[2])}</p><div class="wc-actions"><button class="btn small light" onclick="speakWord(${i})">🔊 Nghe</button><button class="btn small ghost" onclick="writeWord(${i})">✍ Viết</button><button class="btn small ghost" onclick="saveWordFromLesson(${i})">＋ Sổ tay</button></div></div>`;
+  }).join('')||'<div class="empty">Bài này chưa có từ vựng.</div>';
+  $('lessonGrammar').innerHTML=(c.grammar&&c.grammar.length)?c.grammar.map(g=>`<div class="grammar-item"><strong>${esc(g.pattern)}</strong><div>${esc(g.explanation)}</div>${g.example?`<div style="margin-top:6px"><b>${esc(g.example)}</b> <button class="btn small ghost" onclick="speak(this.dataset.t)" data-t="${esc(g.example)}">🔊</button><div class="muted">${esc(g.roman)} · ${esc(g.meaning)}</div></div>`:''}</div>`).join(''):'<div class="empty">Bài này chưa có ghi chú ngữ pháp riêng.</div>';
+  $('sampleDialogue').innerHTML=(c.dialogue&&c.dialogue.length)?c.dialogue.map((d,i)=>`<div class="bubble ${i%2?'user':'teacher'}" data-say="${esc(d.ko)}">${esc(d.ko)}<small>${esc(d.rom)} · ${esc(d.vi)}</small></div>`).join(''):'<div class="empty">Bài này chưa có hội thoại mẫu.</div>';
+  practiceList=exercisesFor(l);practiceIndex=0;showPractice();
+}
+$('sampleDialogue').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+function speakWord(i){if(curLesson&&curLesson.vocab[i])speak(curLesson.vocab[i][0])}
+function writeWord(i){if(!curLesson||!curLesson.vocab[i])return;setPad(curLesson.vocab[i][0].slice(0,4));showView('hangul')}
+function speakLessonWords(){
+  if(!curLesson||!window.speechSynthesis)return;
+  const s=window.speechSynthesis;s.cancel();
+  const v=s.getVoices().find(x=>/^ko[-_]KR/i.test(x.lang));
+  curLesson.vocab.forEach(w=>{const u=new window.SpeechSynthesisUtterance(sayText(w[0]));u.lang='ko-KR';u.rate=.8;if(v)u.voice=v;s.speak(u)});
+}
+function saveWordFromLesson(i){
+  const v=curLesson&&curLesson.vocab[i];if(!v)return;
+  const dlg=(curLesson.content&&curLesson.content.dialogue)||[];
+  callServer('saveVocabulary',{word:v[0],roman:v[1],meaning:v[2],topic:curCourse().name+' · Ngày '+curLesson.day,example:'',exampleMeaning:''},r=>{toast(r&&r.duplicate?'Từ này đã có trong sổ tay.':'Đã lưu vào sổ tay từ vựng.');loadData()});
+}
+function showPractice(){
+  const n=practiceList.length,ex=practiceList[practiceIndex];
+  $('practiceCounter').textContent=n?(practiceIndex+1)+'/'+n:'0/0';
+  $('practiceAnswer').value='';$('practiceFeedback').innerHTML='';
+  $('practiceAnswer').disabled=!n;$('practiceCheck').disabled=!n;$('practicePrev').disabled=!n;$('practiceNext').disabled=!n;
+  $('practicePrompt').textContent=ex?ex.prompt:'Bài này chưa có bài tập.';
+}
+function movePractice(d){if(!practiceList.length)return;practiceIndex=(practiceIndex+d+practiceList.length)%practiceList.length;showPractice()}
+function checkPractice(){
+  const ex=practiceList[practiceIndex];if(!ex)return;
+  const a=$('practiceAnswer').value;
+  if(!norm(a)){toast('Hãy nhập câu trả lời bằng Hangul.');return}
+  const ok=norm(a)===norm(ex.answer);
+  $('practiceFeedback').innerHTML=(ok?'<b style="color:#1f7a55">✓ Chính xác!</b> ':'<b style="color:#a2452a">✗ Chưa khớp.</b> ')+'Đáp án: <b>'+esc(ex.answer)+'</b>'+(ex.roman?' ('+esc(ex.roman)+')':'')+'<br>'+esc(ex.explanation||'');
+}
+function completeLesson(){
+  if(!curLesson)return;
+  callServer('saveLessonProgress',{day:curLesson.day,courseId:DATA.courseId,completed:true},()=>{toast('Đã đánh dấu hoàn thành ngày '+curLesson.day+'. Làm tốt lắm!');loadData();showView('curriculum')});
+}
+
+/* ===== Sổ tay từ vựng ===== */
+function addVocabulary(){
+  const p={word:$('vWord').value,roman:$('vRoman').value,meaning:$('vMeaning').value,topic:$('vTopic').value,example:$('vExample').value,exampleMeaning:$('vExampleMeaning').value};
+  if(!p.word.trim()||!p.meaning.trim()){toast('Cần nhập từ tiếng Hàn và nghĩa.');return}
+  callServer('saveVocabulary',p,r=>{
+    toast(r&&r.duplicate?'Từ này đã có trong sổ tay.':'Đã lưu từ vựng.');
+    ['vWord','vRoman','vMeaning','vTopic','vExample','vExampleMeaning'].forEach(id=>$(id).value='');loadData();
+  });
+}
+function renderVocabulary(){
+  const v=DATA.vocabulary;
+  $('vocabCount').textContent=v.length+' từ';
+  $('vocabList').innerHTML=v.length?v.map((w,i)=>`<div class="word-card tilt"><div class="han" style="font-size:${w.word.length>8?18:28}px">${esc(w.word)}</div><div class="py">${esc(w.roman)}</div><p>${esc(w.meaning)}${w.topic?'<br><small>'+esc(w.topic)+'</small>':''}</p><div class="wc-actions"><button class="btn small light" onclick="speak(DATA.vocabulary[${i}].word)">🔊 Nghe</button></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">Sổ tay còn trống. Hãy thêm từ mới hoặc bấm “＋ Sổ tay” trong bài học.</div>';
+}
+
+/* ===== Bảng chữ cái + tập viết ===== */
+function renderHangul(){
+  const tile=a=>`<button class="hg" onclick="pickLetter('${a[0]}')"><b>${a[0]}</b><small>${a[1]}</small></button>`;
+  $('hgVowels').innerHTML=VOWELS.map(tile).join('');
+  $('hgCons').innerHTML=CONS.map(tile).join('');
+}
+function pickLetter(ch){speak(ch);setPad(ch)}
+function padGuide(){
+  const c=$('pad'),x=c.getContext('2d'),W=c.width;
+  x.clearRect(0,0,W,W);x.fillStyle='#fff';x.fillRect(0,0,W,W);
+  x.strokeStyle='rgba(31,122,85,.18)';x.lineWidth=1;x.setLineDash([6,6]);
+  x.beginPath();x.moveTo(W/2,8);x.lineTo(W/2,W-8);x.moveTo(8,W/2);x.lineTo(W-8,W/2);x.stroke();x.setLineDash([]);
+  const t=Array.from(padLetter||'').slice(0,4),n=Math.max(1,t.length);
+  const size=[0,230,150,100,76][Math.min(n,4)];
+  x.fillStyle='rgba(31,122,85,.16)';x.font='bold '+size+'px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Nanum Gothic",sans-serif';
+  x.textAlign='center';x.textBaseline='middle';x.fillText(t.join(''),W/2,W/2+size*.04);
+}
+function setPad(ch){
+  ch=String(ch||'').trim();if(!ch){toast('Hãy nhập một chữ Hangul.');return}
+  padLetter=Array.from(ch).slice(0,4).join('');$('padInput').value=padLetter;padGuide();
+}
+(function(){
+  const c=$('pad'),x=c.getContext('2d');let drawing=false,lx=0,ly=0;
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.addEventListener('pointerdown',e=>{drawing=true;[lx,ly]=pos(e);try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  c.addEventListener('pointermove',e=>{if(!drawing)return;const[px,py]=pos(e);x.strokeStyle='#14563b';x.lineWidth=9;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>c.addEventListener(t,()=>{drawing=false}));
+})();
+
+/* ===== Luyện hội thoại ===== */
+function p3(s){const a=s.split('|');return{ko:a[0],rom:a[1],vi:a[2]}}
+function bubbleHtml(cls,x){
+  const lv=$('difficulty').selectedIndex;
+  const sub=lv===0?esc(x.rom)+' · '+esc(x.vi):lv===1?esc(x.vi):'';
+  return `<div class="bubble ${cls}" data-say="${esc(x.ko)}">${esc(x.ko)}${sub?'<small>'+sub+'</small>':''}</div>`;
+}
+function chatAdd(html){const b=$('chatBox');b.insertAdjacentHTML('beforeend',html);b.scrollTop=b.scrollHeight}
+function teacherSays(){
+  const s=SCEN[chat.scen][chat.step];if(!s)return;
+  const t=p3(s[0]);chat.lastKo=t.ko;chat.hint=p3(s[1]);
+  chatAdd(bubbleHtml('teacher',t));
+}
+function startChat(){
+  chat={scen:$('scenario').value,step:0,done:false,lastKo:'',hint:null};
+  $('chatBox').innerHTML='';$('chatInput').value='';teacherSays();
+}
+$('chatBox').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+function sim(a,b){
+  a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;
+  const g=s=>{const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return r};
+  const A=g(a),B=g(b);if(!A.length||!B.length)return 0;
+  const pool=B.slice();let m=0;A.forEach(x=>{const k=pool.indexOf(x);if(k>-1){m++;pool.splice(k,1)}});
+  return 2*m/(A.length+B.length);
+}
+function sendChat(){
+  if(chat.done){toast('Tình huống đã hoàn thành. Bấm “Làm mới hội thoại” để luyện lại.');return}
+  const text=$('chatInput').value.trim();if(!text)return;
+  const step=SCEN[chat.scen][chat.step],ans=p3(step[1]);
+  chatAdd(`<div class="bubble user" data-say="${esc(text)}">${esc(text)}</div>`);
+  $('chatInput').value='';
+  const score=sim(text,ans.ko);
+  chatAdd(`<div class="bubble fb">${score>=.6?'<b>Rất tốt!</b> Câu của bạn gần với câu mẫu.':'<b>Gần đúng rồi.</b> Câu mẫu gợi ý:'}<br><span data-say="${esc(ans.ko)}" style="cursor:pointer">${esc(ans.ko)}</span><small>${esc(ans.rom)} · ${esc(ans.vi)}</small></div>`);
+  chat.step++;
+  if(chat.step>=SCEN[chat.scen].length){chat.done=true;chatAdd('<div class="bubble fb"><b>🎉 Hoàn thành tình huống!</b> Hãy đổi sang tình huống khác hoặc tăng mức độ khó.</div>')}
+  else setTimeout(teacherSays,350);
+}
+function showHint(){
+  if(chat.done||!chat.hint){toast('Chưa có gợi ý.');return}
+  const h=chat.hint;
+  chatAdd(`<div class="bubble fb">💡 Gợi ý: <span data-say="${esc(h.ko)}" style="cursor:pointer">${esc(h.ko)}</span><small>${esc(h.rom)} · ${esc(h.vi)}</small></div>`);
+}
+function speakLast(){if(chat.lastKo)speak(chat.lastKo);else toast('Chưa có câu để nghe.')}
+function startVoiceInput(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('voiceStatus').textContent='Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome.';return}
+  const r=new SR();r.lang='ko-KR';r.interimResults=false;
+  $('voiceStatus').textContent='Đang nghe... hãy nói tiếng Hàn.';
+  r.onresult=e=>{const t=e.results[0][0].transcript;$('chatInput').value=t;$('voiceStatus').textContent='Đã nhận: '+t};
+  r.onerror=e=>{$('voiceStatus').textContent='Không nhận được giọng nói ('+e.error+').'};
+  r.start();
+}
+
+/* ===== Flashcard ===== */
+function syncDaySelects(){['flashDay','quizDay'].forEach(id=>{if($(id))$(id).value=currentDay})}
+function renderStudySelectors(){
+  const opts=DATA.curriculum.map(c=>`<option value="${c.day}">Ngày ${c.day} · ${esc(c.title)}</option>`).join('');
+  ['flashDay','quizDay'].forEach(id=>{$(id).innerHTML=opts});syncDaySelects();
+}
+function setStudyDay(v){
+  currentDay=Number(v);syncDaySelects();flashIndex=0;renderFlashcard();renderQuiz(true);
+}
+function getFlashWords(){
+  const src=$('flashSource').value;
+  if(src==='notebook')return DATA.vocabulary.map(v=>({ko:v.word,rom:v.roman,vi:v.meaning,ex:v.example,exVi:v.exampleMeaning}));
+  if(src==='learned')return wordsOf(scoped(currentDay));
+  return wordsOf([getLesson(currentDay)]);
+}
+function changeFlashSource(){flashIndex=0;renderFlashcard()}
+function renderFlashcard(){
+  const box=$('flashCard');flashWords=getFlashWords();
+  const n=flashWords.length;
+  ['flashPrev','flashNext','flashListen'].forEach(id=>$(id).disabled=!n);
+  if(!n){box.classList.remove('flipped');box.innerHTML='<div class="flash-empty muted">Chưa có từ để hiển thị. Hãy chọn bài khác hoặc thêm từ vào sổ tay.</div>';$('flashCounter').textContent='0/0';return}
+  flashIndex=Math.max(0,Math.min(flashIndex,n-1));
+  const w=flashWords[flashIndex];
+  const size=w.ko.length>14?22:w.ko.length>8?30:w.ko.length>4?38:46;
+  box.classList.remove('flipped');
+  box.innerHTML=`<div class="flip-inner"><div class="face"><div><div class="han" style="font-size:${size}px">${esc(w.ko)}</div><div class="py">${esc(w.rom)}</div><div class="muted">Chạm để lật thẻ</div></div></div><div class="face back"><div><div class="big">${esc(w.vi)}</div>${w.ex?`<div class="sub">${esc(w.ex)}<br>${esc(w.exVi||'')}</div>`:''}</div></div></div>`;
+  $('flashCounter').textContent=(flashIndex+1)+'/'+n;
+}
+function nextCard(){if(!flashWords.length)return;flashIndex=(flashIndex+1)%flashWords.length;renderFlashcard()}
+function prevCard(){if(!flashWords.length)return;flashIndex=(flashIndex-1+flashWords.length)%flashWords.length;renderFlashcard()}
+function speakCurrentCard(){const w=flashWords[flashIndex];if(w)speak(w.ko)}
+
+/* ===== Kiểm tra ===== */
+function makeQuiz(words,pool,n){
+  const items=shuffle(words).slice(0,n),out=[];
+  items.forEach((w,i)=>{
+    const type=['read','listen','rev'][i%3],key=type==='rev'?'ko':'vi';
+    const seen=new Set([w[key]]);
+    const others=shuffle(pool).filter(p=>{if(seen.has(p[key]))return false;seen.add(p[key]);return true}).slice(0,3);
+    if(others.length<1)return;
+    const opts=shuffle([w].concat(others));
+    out.push({type,word:w,options:opts.map(o=>o[key]),answer:opts.indexOf(w),
+      prompt:type==='read'?'“'+w.ko+'” có nghĩa là gì?':type==='listen'?'Nghe từ và chọn nghĩa đúng.':'Chọn tiếng Hàn cho nghĩa: “'+w.vi+'”.'});
+  });
+  return out;
+}
+function renderQuiz(force){
+  const src=$('quizSource').value,key=src+'|'+currentDay+'|'+DATA.courseId;
+  if(!force&&quizState&&quizState.key===key)return;
+  if(!DATA.curriculum.length){$('quizQuestions').innerHTML='<div class="empty">Chưa có bài học để kiểm tra.</div>';$('quizSubmit').disabled=true;quizState=null;return}
+  const lessons=src==='cumulative'?scoped(currentDay):[getLesson(currentDay)].filter(Boolean);
+  const words=wordsOf(lessons),pool=wordsOf(DATA.curriculum);
+  const questions=makeQuiz(words,pool,src==='cumulative'?20:10);
+  quizState={key,day:currentDay,courseId:DATA.courseId,questions,saved:false,saving:false};
+  $('quizScope').textContent=(src==='cumulative'?'Tích lũy từ '+lessons.length+' bài':'Bài ngày '+currentDay)+' · '+questions.length+' câu. Có câu đọc, câu nghe và câu chọn chữ Hàn theo nghĩa.';
+  $('quizResult').innerHTML='';
+  $('quizSubmit').disabled=!questions.length;$('quizSubmit').textContent='Nộp bài và chấm điểm';
+  $('quizQuestions').innerHTML=questions.length?questions.map((q,i)=>`<div class="quiz-q"><fieldset><legend>Câu ${i+1}. ${esc(q.prompt)}</legend>${q.type==='listen'?`<div class="quiz-listen"><button class="btn" type="button" onclick="playQ(${i})">Nghe từ</button></div>`:''}${q.options.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('')}</fieldset></div>`).join(''):'<div class="empty">Chưa đủ từ vựng để tạo câu hỏi cho bài này.</div>';
+}
+function playQ(i){const q=quizState&&quizState.questions[i];if(q)speak(q.word.ko)}
+function submitQuiz(){
+  const st=quizState;if(!st||st.saving||st.saved)return;
+  if(st.courseId!==DATA.courseId){toast('Khóa học đã thay đổi. Hãy tạo lại bộ câu hỏi.');return}
+  const answers=st.questions.map((q,i)=>{const a=document.querySelector(`input[name="q${i}"]:checked`);return a?Number(a.value):null});
+  if(answers.some(a=>a===null)){toast('Hãy trả lời đủ '+st.questions.length+' câu.');return}
+  const correct=answers.filter((a,i)=>a===st.questions[i].answer).length,total=st.questions.length;
+  const score=Math.round(correct/total*100);
+  st.saving=true;$('quizSubmit').disabled=true;$('quizSubmit').textContent='Đang lưu kết quả...';
+  document.querySelectorAll('#quizQuestions input').forEach(x=>x.disabled=true);
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  $('quizResult').innerHTML=`<b>Kết quả: ${correct}/${total} câu đúng · ${score}/100 điểm</b>`+st.questions.map((q,i)=>`<div class="quiz-review"><b>Câu ${i+1}: ${answers[i]===q.answer?'Đúng':'Chưa đúng'}</b><div>Bạn chọn: ${esc(q.options[answers[i]])} · Đáp án: ${esc(q.options[q.answer])}</div><div class="muted">${esc(q.word.ko)} (${esc(q.word.rom)}) nghĩa là ${esc(q.word.vi)}.</div></div>`).join('');
+  callServer('saveQuizResult',{day:st.day,score:score,total:100,details:correct+'/'+total,courseId:st.courseId},()=>{
+    st.saving=false;st.saved=true;$('quizSubmit').textContent='Đã lưu kết quả';toast('Đã lưu kết quả kiểm tra.');loadData();
+  },()=>{st.saving=false;$('quizSubmit').disabled=false;$('quizSubmit').textContent='Thử lưu lại kết quả'});
+}
+
+/* ===== Báo cáo & lịch sử ===== */
+function renderReport(){
+  const rows=DATA.progress.filter(x=>x.status==='completed').sort((a,b)=>Number(a.day)-Number(b.day));
+  $('reportRows').innerHTML=rows.length?rows.map(r=>`<div class="hist-row"><b>Ngày ${esc(r.day)}: ${esc(r.title)}</b><span style="color:var(--green)">Hoàn thành · ${esc(r.completedAt||'')}</span></div>`).join(''):'<div class="empty">Chưa có bài học hoàn thành.</div>';
+  const quizzes=DATA.quizzes.filter(q=>Number.isFinite(Number(q.score))&&Number(q.total)>0);
+  const avg=quizzes.length?Math.round(quizzes.reduce((s,q)=>s+Number(q.score)/Number(q.total)*100,0)/quizzes.length):null;
+  const done=doneDays().filter(d=>getLesson(d)).length,total=DATA.curriculum.length;
+  const tested=new Set(quizzes.map(q=>Number(q.day))).size;
+  $('courseReadiness').innerHTML=`<h3>Mức độ ôn luyện</h3><p>Hoàn thành ${done}/${total} ngày · ${tested} ngày có kết quả kiểm tra đã lưu.</p><p>${avg===null?'Chưa có điểm kiểm tra để đánh giá.':`Điểm trung bình ${avg}/100 từ ${quizzes.length} lượt kiểm tra.`}</p><p>Tiến độ tự đánh dấu và điểm luyện tập giúp bạn chọn phần cần ôn, không thay thế kỳ thi hoặc chứng chỉ năng lực.</p>`;
+}
+function renderHistory(){
+  const h=DATA.history||[];
+  $('historyRows').innerHTML=h.length?h.map(r=>`<div class="hist-row"><div><b>${esc(r.action)}</b><div class="muted">${esc(r.detail)}</div></div><span>${esc(r.time)}</span></div>`).join(''):'<div class="empty">Chưa có lịch sử hoạt động.</div>';
+}
+function saveProfile(){
+  callServer('saveProfile',{learnerName:$('profileName').value,dailyGoal:$('profileGoal').value,notes:$('profileNotes').value},()=>{toast('Đã lưu hồ sơ học tập.');loadData();showView('dashboard')});
+}
+
+/* ===== Hiệu ứng nghiêng 3D theo chuột ===== */
+(function(){
+  if(!window.matchMedia('(hover:hover)').matches)return;
+  document.addEventListener('mousemove',e=>{
+    const el=e.target.closest&&e.target.closest('.tilt');if(!el)return;
+    const r=el.getBoundingClientRect();
+    const max=Number(el.dataset.tilt)||8;
+    const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    el.style.transform=`perspective(900px) rotateX(${(-y*max).toFixed(2)}deg) rotateY(${(x*max).toFixed(2)}deg) translateY(-5px)`;
+  });
+  document.addEventListener('mouseout',e=>{
+    const el=e.target.closest&&e.target.closest('.tilt');
+    if(el&&!el.contains(e.relatedTarget))el.style.transform='';
+  });
+})();
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderHangul();padGuide();startChat();
+  TOKEN=store.get();
+  if(TOKEN)loadData();else showAuth();
+  if('speechSynthesis' in window)speechSynthesis.getVoices();
+});
+</script>
+</body>
+</html>

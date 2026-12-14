@@ -1,0 +1,18 @@
+# Chỉ đồng bộ các tệp công khai từ dự án Google.
+.clasp*.json
+.clasprc*
+.env*
+*.log
+*.bak
+*.csv
+*.tsv
+*.xlsx
+*.zip
+node_modules/
+.work/
+/apps-script/*
+!/apps-script/Web.gs
+!/apps-script/Bridge.html
+/docs/*
+!/docs/index.html
+!/docs/.nojekyll

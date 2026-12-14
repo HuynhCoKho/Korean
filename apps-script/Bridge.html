@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <title>Kết nối Korean Tutor</title>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const PARENT_ORIGIN = 'https://huynhcokho.github.io';
+  const CHANNEL = <?!= JSON.stringify(bridgeChannel) ?>;
+  const ARITY = Object.freeze({
+    login: 1,
+    register: 1,
+    getBootstrapData: 1,
+    setCurrentCourse: 2,
+    saveLessonProgress: 2,
+    saveVocabulary: 2,
+    saveQuizResult: 2,
+    saveProfile: 2
+  });
+  const MAX_REQUEST = 65536;
+  const MAX_RESPONSE = 4 * 1024 * 1024;
+  let lastRequest = 0;
+  let active = 0;
+
+  if (window.top === window || !/^[a-f0-9]{64}$/.test(CHANNEL)) return;
+
+  function reply(id, envelope) {
+    let message = {
+      type: 'korean-rpc-result',
+      channel: CHANNEL,
+      id: id,
+      ok: envelope.ok
+    };
+    if (envelope.ok === true) {
+      message.result = envelope.result === undefined ? null : envelope.result;
+    } else {
+      message.error = {
+        message: envelope.error && typeof envelope.error.message === 'string'
+          ? envelope.error.message.slice(0, 500)
+          : 'Không xử lý được yêu cầu Google. Vui lòng thử lại.'
+      };
+    }
+    try {
+      if (JSON.stringify(message).length > MAX_RESPONSE) {
+        message = {
+          type: 'korean-rpc-result',
+          channel: CHANNEL,
+          id: id,
+          ok: false,
+          error: { message: 'Dữ liệu Google vượt giới hạn cho phép.' }
+        };
+      }
+      window.top.postMessage(message, PARENT_ORIGIN);
+    } catch (_) {
+      window.top.postMessage({
+        type: 'korean-rpc-result',
+        channel: CHANNEL,
+        id: id,
+        ok: false,
+        error: { message: 'Không chuyển được dữ liệu Google.' }
+      }, PARENT_ORIGIN);
+    }
+  }
+
+  window.addEventListener('message', function (event) {
+    if (event.origin !== PARENT_ORIGIN || event.source !== window.top) return;
+    const request = event.data;
+    if (!request || typeof request !== 'object' ||
+        request.type !== 'korean-rpc-request' || request.channel !== CHANNEL ||
+        typeof request.id !== 'string' || !/^r[1-9]\d{0,9}$/.test(request.id)) return;
+
+    const ordinal = Number(request.id.slice(1));
+    if (ordinal <= lastRequest) return;
+    lastRequest = ordinal;
+
+    let valid = false;
+    try {
+      valid = typeof request.method === 'string' && Object.prototype.hasOwnProperty.call(ARITY, request.method) &&
+        Array.isArray(request.args) &&
+        request.args.length === ARITY[request.method] &&
+        JSON.stringify(request.args).length <= MAX_REQUEST;
+    } catch (_) {
+      // Refuse non-serializable data.
+    }
+    if (!valid || active >= 32) {
+      reply(request.id, { ok: false, error: { message: 'Yêu cầu Google không hợp lệ hoặc quá tải.' } });
+      return;
+    }
+
+    active++;
+    let finished = false;
+    function done(envelope) {
+      if (finished) return;
+      finished = true;
+      active--;
+      reply(request.id, envelope && typeof envelope.ok === 'boolean' ? envelope : { ok: false });
+    }
+
+    try {
+      google.script.run
+        .withSuccessHandler(done)
+        .withFailureHandler(function () {
+          done({ ok: false, error: { message: 'Không gọi được máy chủ Google. Vui lòng kiểm tra kết nối rồi thử lại.' } });
+        })
+        .bridgeCall(request.method, request.args);
+    } catch (_) {
+      done({ ok: false, error: { message: 'Kết nối Google chưa sẵn sàng. Vui lòng tải lại trang.' } });
+    }
+  });
+
+  // Apps Script may add an outer frame; send through the top window with a one-use nonce.
+  window.top.postMessage({ type: 'korean-rpc-ready', channel: CHANNEL }, PARENT_ORIGIN);
+})();
+</script>
+</body>
+</html>
